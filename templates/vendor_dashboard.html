@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard — LocalSeva{% endblock %}
+{% block content %}
+
+<section class="py-10 px-4">
+  <div class="max-w-3xl mx-auto">
+    <div class="flex justify-center mb-6">
+
+      {% if vendor.photo %}
+      <button onclick="openLightbox('{{ url_for('static', filename='uploads/' + vendor.photo) }}')" class="w-44 h-44 rounded-full overflow-hidden border-4 border-indigo-500 shadow-xl cursor-zoom-in">
+        <img src="{{ url_for('static', filename='uploads/' + vendor.photo) }}" class="w-full h-full object-cover object-center">
+      </button>
+      {% else %}
+      <div class="w-44 h-44 rounded-full bg-gray-100 flex items-center justify-center text-4xl">👤</div>
+      {% endif %}
+
+    </div>
+
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800">{{ vendor.business_name or vendor.name }}</h1>
+        <p class="text-sm text-gray-400">{{ vendor.name }} · {{ vendor.service }}</p>
+      </div>
+      <a href="/vendor/logout" class="text-sm text-gray-400 hover:text-red-500 transition">Logout</a>
+    </div>
+
+    <!-- Status banner -->
+    {% if vendor.approved == 1 %}
+    <div class="bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 text-sm font-medium mb-6">
+      ✅ Your profile is live and visible to customers.
+    </div>
+    {% elif vendor.approved == -1 %}
+    <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm font-medium mb-6">
+      ❌ Your profile was rejected by the admin. Please contact support for details.
+    </div>
+    {% else %}
+    <div class="bg-amber-50 border border-amber-200 text-amber-700 rounded-xl px-4 py-3 text-sm font-medium mb-6">
+      ⏳ Your profile is pending admin approval. It will be visible to customers once approved.
+    </div>
+    {% endif %}
+
+    {% if doc_required %}
+    <div class="{{ 'bg-green-50 border-green-200 text-green-700' if vendor.document_file else 'bg-amber-50 border-amber-200 text-amber-700' }} border rounded-xl px-4 py-3 text-sm font-medium mb-6">
+      {% if vendor.document_file %}📄 Supporting document on file for admin review.{% else %}⚠️ Your service requires a supporting document, but none is on file. Please contact support.{% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Badges -->
+    <div class="flex flex-wrap gap-2 mb-6">
+      {% if vendor.subscription_plan == 'premium' %}<span class="bg-amber-100 text-amber-700 text-xs px-3 py-1 rounded-full font-semibold">⭐ Premium Plan</span>{% endif %}
+      {% if vendor.subscription_plan == 'pro' %}<span class="bg-indigo-100 text-indigo-700 text-xs px-3 py-1 rounded-full font-semibold">◆ Pro Plan</span>{% endif %}
+      {% if vendor.verified %}<span class="bg-green-100 text-green-700 text-xs px-3 py-1 rounded-full font-medium">✓ Verified</span>{% endif %}
+      {% if vendor.emergency_service %}<span class="bg-red-100 text-red-700 text-xs px-3 py-1 rounded-full font-medium">🆘 Emergency Service</span>{% endif %}
+      {% if vendor.home_service %}<span class="bg-indigo-100 text-indigo-700 text-xs px-3 py-1 rounded-full font-medium">🏠 Home Service</span>{% endif %}
+    </div>
+
+    <!-- Subscription -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 mb-6 flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <div class="text-xs text-gray-400 mb-1">Current Plan</div>
+        <div class="text-sm font-semibold text-gray-700">
+          {{ PLAN_LABELS.get(vendor.subscription_plan, 'Free') if vendor.subscription_plan else 'Free' }}
+          {% if vendor.subscription_plan in ('pro', 'premium') and vendor.subscription_expiry %}
+          <span class="text-xs font-normal text-gray-400">· valid until {{ vendor.subscription_expiry }}</span>
+          {% endif %}
+        </div>
+      </div>
+      {% if (vendor.subscription_plan or 'free') != 'premium' %}
+      <a href="/pricing" class="bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl hover:bg-indigo-700 transition">Upgrade Plan →</a>
+      {% endif %}
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <div class="text-xs text-gray-400 mb-1">Name</div>
+          <div class="text-sm font-medium text-gray-700">{{ vendor.name }}</div>
+        </div>
+        <div>
+          <div class="text-xs text-gray-400 mb-1">Business Name</div>
+          <div class="text-sm font-medium text-gray-700">{{ vendor.business_name or '—' }}</div>
+        </div>
+        <div>
+          <div class="text-xs text-gray-400 mb-1">Phone</div>
+          <div class="text-sm font-medium text-gray-700">{{ vendor.phone }}</div>
+        </div>
+        <div>
+          <div class="text-xs text-gray-400 mb-1">WhatsApp</div>
+          <div class="text-sm font-medium text-gray-700">{{ vendor.whatsapp_number or '—' }}</div>
+        </div>
+        <div>
+          <div class="text-xs text-gray-400 mb-1">Service</div>
+          <div class="text-sm font-medium text-gray-700">{{ vendor.service }}</div>
+        </div>
+        <div>
+          <div class="text-xs text-gray-400 mb-1">Location</div>
+          <div class="text-sm font-medium text-gray-700">{{ vendor.locality }}, {{ vendor.city }}</div>
+        </div>
+        <div>
+          <div class="text-xs text-gray-400 mb-1">Experience</div>
+          <div class="text-sm font-medium text-gray-700">{{ vendor.experience or '—' }}</div>
+        </div>
+        <div>
+          <div class="text-xs text-gray-400 mb-1">Price</div>
+          <div class="text-sm font-medium text-gray-700">{{ vendor.price or '—' }}</div>
+        </div>
+        <div>
+          <div class="text-xs text-gray-400 mb-1">Working Hours</div>
+          <div class="text-sm font-medium text-gray-700">{{ vendor.working_hours or '—' }}</div>
+        </div>
+        <div>
+          <div class="text-xs text-gray-400 mb-1">Available Days</div>
+          <div class="text-sm font-medium text-gray-700">{{ vendor.available_days | split_list | join(', ') if vendor.available_days else '—' }}</div>
+        </div>
+        <div class="sm:col-span-2">
+          <div class="text-xs text-gray-400 mb-1">Languages Known</div>
+          <div class="text-sm font-medium text-gray-700">{{ vendor.languages_known or '—' }}</div>
+        </div>
+      </div>
+      {% if vendor.about %}
+      <div class="pt-3 border-t border-gray-50">
+        <div class="text-xs text-gray-400 mb-1">About</div>
+        <p class="text-sm text-gray-700">{{ vendor.about }}</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Work Gallery -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mt-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-semibold text-gray-700">Work Gallery ({{ gallery|length }}/{{ gallery_max }})</h2>
+        <a href="/vendor/edit#gallery" class="text-xs text-indigo-600 hover:underline font-medium">Manage photos →</a>
+      </div>
+      {% if gallery %}
+      <div class="grid grid-cols-3 sm:grid-cols-5 gap-3">
+        {% for g in gallery %}
+        <button onclick="openLightbox('{{ url_for('static', filename='uploads/gallery/' + g.image_path) }}')" class="aspect-square rounded-lg overflow-hidden border border-gray-100 cursor-zoom-in">
+          <img src="{{ url_for('static', filename='uploads/gallery/' + g.image_path) }}" class="w-full h-full object-cover hover:scale-105 transition">
+        </button>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-sm text-gray-400">No gallery photos yet. Add some from the edit page to showcase your work.</p>
+      {% endif %}
+    </div>
+
+    <div class="mt-6 flex justify-center gap-3">
+      <a href="/vendor/edit" class="bg-indigo-600 text-white px-5 py-2 rounded-xl hover:bg-indigo-700 transition">Edit Profile</a>
+      <a href="/vendor/logout" class="bg-red-500 text-white px-5 py-2 rounded-xl hover:bg-red-600 transition">Logout</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

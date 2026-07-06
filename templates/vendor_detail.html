@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}{{ vendor.business_name or vendor.name }} — LocalSeva{% endblock %}
+{% block content %}
+
+<section class="py-8 px-4">
+  <div class="max-w-3xl mx-auto">
+    <a href="javascript:history.back()" class="text-sm text-gray-400 hover:text-indigo-600 transition mb-6 inline-block">← Back to results</a>
+
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+
+      <!-- ── Hero Section ─────────────────────────────────────── -->
+      <div class="bg-gradient-to-b from-indigo-50 to-white p-8 text-center border-b border-gray-100">
+        <div class="flex justify-center mb-4">
+          {% if vendor.photo %}
+          <button onclick="openLightbox('{{ url_for('static', filename='uploads/' + vendor.photo) }}')" class="w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-lg cursor-zoom-in hover:scale-105 transition">
+            <img src="{{ url_for('static', filename='uploads/' + vendor.photo) }}" class="w-full h-full object-cover">
+          </button>
+          {% else %}
+          <div class="w-32 h-32 rounded-full bg-white flex items-center justify-center text-5xl shadow-lg">👤</div>
+          {% endif %}
+        </div>
+
+        <h1 class="text-2xl font-bold text-gray-800">{{ vendor.business_name or vendor.name }}</h1>
+        {% if vendor.business_name %}<p class="text-sm text-gray-400 mt-0.5">{{ vendor.name }}</p>{% endif %}
+
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
+          {% if vendor.subscription_plan == 'premium' %}
+          <span class="bg-amber-100 text-amber-700 text-xs px-3 py-1 rounded-full font-semibold">⭐ Premium Partner</span>
+          {% elif vendor.subscription_plan == 'pro' %}
+          <span class="bg-indigo-100 text-indigo-700 text-xs px-3 py-1 rounded-full font-semibold">◆ Pro Partner</span>
+          {% endif %}
+          {% if vendor.verified %}
+          <span class="bg-green-100 text-green-700 text-xs px-3 py-1 rounded-full font-medium">✓ Verified by LocalSeva</span>
+          {% endif %}
+          {% if vendor.emergency_service %}
+          <span class="bg-red-100 text-red-700 text-xs px-3 py-1 rounded-full font-medium">🆘 Emergency Service</span>
+          {% endif %}
+          {% if vendor.home_service %}
+          <span class="bg-indigo-100 text-indigo-700 text-xs px-3 py-1 rounded-full font-medium">🏠 Home Service</span>
+          {% endif %}
+        </div>
+
+        <p class="text-indigo-600 font-medium mt-3">{{ vendor.service }}</p>
+        <p class="text-gray-500 text-sm mt-1">📍 {{ vendor.locality }}, {{ vendor.city }}</p>
+
+        <div class="flex items-center justify-center gap-6 mt-4 text-sm">
+          {% if vendor.experience %}<div><span class="text-gray-400">Experience</span> <span class="font-semibold text-gray-700">{{ vendor.experience }}</span></div>{% endif %}
+          {% if vendor.price %}<div><span class="text-gray-400">Starting at</span> <span class="font-semibold text-indigo-700">{{ vendor.price }}</span></div>{% endif %}
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center mt-6">
+          <a href="tel:{{ vendor.phone }}" class="bg-green-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-700 transition text-sm">📞 Call Now</a>
+          {% if vendor.whatsapp_number %}
+          <a href="{{ vendor.whatsapp_number | wa_link }}" target="_blank" rel="noopener" class="bg-emerald-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-emerald-600 transition text-sm">💬 WhatsApp</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="p-6 space-y-6">
+
+        <!-- ── Quick Information Cards ───────────────────────── -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {% if vendor.working_hours %}
+          <div class="bg-gray-50 rounded-xl p-4">
+            <div class="text-xs text-gray-400 mb-1">🕐 Working Hours</div>
+            <div class="text-sm font-medium text-gray-700">{{ vendor.working_hours }}</div>
+          </div>
+          {% endif %}
+          {% if vendor.available_days %}
+          <div class="bg-gray-50 rounded-xl p-4">
+            <div class="text-xs text-gray-400 mb-1">📅 Available Days</div>
+            <div class="text-sm font-medium text-gray-700">{{ vendor.available_days | split_list | join(', ') }}</div>
+          </div>
+          {% endif %}
+          {% if vendor.languages_known %}
+          <div class="bg-gray-50 rounded-xl p-4">
+            <div class="text-xs text-gray-400 mb-1">🗣️ Languages</div>
+            <div class="text-sm font-medium text-gray-700">{{ vendor.languages_known }}</div>
+          </div>
+          {% endif %}
+          <div class="bg-gray-50 rounded-xl p-4">
+            <div class="text-xs text-gray-400 mb-1">🆘 Emergency Service</div>
+            <div class="text-sm font-medium text-gray-700">{{ 'Available' if vendor.emergency_service else 'Not Available' }}</div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4">
+            <div class="text-xs text-gray-400 mb-1">🏠 Home Service</div>
+            <div class="text-sm font-medium text-gray-700">{{ 'Available' if vendor.home_service else 'Not Available' }}</div>
+          </div>
+          {% if vendor.price %}
+          <div class="bg-indigo-50 rounded-xl p-4">
+            <div class="text-xs text-indigo-400 mb-1">💰 Pricing</div>
+            <div class="text-sm font-semibold text-indigo-700">{{ vendor.price }}</div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- ── About Section ──────────────────────────────────── -->
+        {% if vendor.about %}
+        <div class="bg-gray-50 rounded-xl p-4">
+          <div class="text-xs text-gray-400 mb-2">About</div>
+          <p class="text-sm text-gray-700 leading-relaxed">{{ vendor.about }}</p>
+        </div>
+        {% endif %}
+
+        <!-- ── Work Gallery ───────────────────────────────────── -->
+        {% if gallery %}
+        <div>
+          <div class="text-xs text-gray-400 mb-2 uppercase tracking-wide font-semibold">Work Gallery</div>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-3">
+            {% for g in gallery %}
+            <button onclick="openLightbox('{{ url_for('static', filename='uploads/gallery/' + g.image_path) }}')" class="aspect-square rounded-lg overflow-hidden border border-gray-100 cursor-zoom-in">
+              <img src="{{ url_for('static', filename='uploads/gallery/' + g.image_path) }}" class="w-full h-full object-cover hover:scale-105 transition">
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- ── Verification Section ───────────────────────────── -->
+        <div class="bg-green-50 border border-green-100 rounded-xl p-4 flex flex-wrap items-center gap-2">
+          {% if vendor.verified %}
+          <span class="bg-green-600 text-white text-xs px-3 py-1 rounded-full font-medium">✓ Verified by LocalSeva</span>
+          {% else %}
+          <span class="bg-gray-200 text-gray-600 text-xs px-3 py-1 rounded-full font-medium">Pending Verification</span>
+          {% endif %}
+          {% if document_verified %}
+          <span class="bg-indigo-600 text-white text-xs px-3 py-1 rounded-full font-medium">📄 Document Verified</span>
+          {% endif %}
+        </div>
+
+        <!-- ── Contact Section ─────────────────────────────────── -->
+        <div class="bg-gray-50 rounded-xl p-5 text-center border border-gray-100">
+          <p class="text-xs text-gray-500 mb-2">Direct contact number</p>
+          <p class="text-2xl font-bold text-gray-800 tracking-wide">{{ vendor.phone }}</p>
+          <div class="flex flex-col sm:flex-row gap-3 justify-center mt-4">
+            <a href="tel:{{ vendor.phone }}" class="bg-green-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-green-700 transition text-sm">📞 Call Now</a>
+            {% if vendor.whatsapp_number %}
+            <a href="{{ vendor.whatsapp_number | wa_link }}" target="_blank" rel="noopener" class="bg-emerald-500 text-white px-8 py-3 rounded-xl font-semibold hover:bg-emerald-600 transition text-sm">💬 WhatsApp</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

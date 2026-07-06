@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Emergency — LocalSeva{% endblock %}
+{% block content %}
+
+<section class="py-10 px-4">
+  <div class="max-w-6xl mx-auto">
+
+    <div class="bg-red-50 border border-red-100 rounded-2xl p-6 mb-8 text-center">
+      <div class="text-4xl mb-2">🆘</div>
+      <h1 class="text-2xl font-bold text-red-700">🚨 Urgent Help Near You</h1>
+      <p class="text-red-500 text-sm mt-1">
+        Vendors who've marked themselves available for emergencies — doctors, electricians, plumbers, mechanics and more.
+      </p>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 mb-8">
+      <form action="/emergency" method="GET" class="flex flex-col sm:flex-row gap-3">
+        <select name="city" class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+          <option value="">📍 All Cities</option>
+          {% for c in cities %}
+          <option value="{{ c }}" {% if c == selected_city %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="bg-red-600 text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-red-700 transition">Filter</button>
+      </form>
+    </div>
+
+    {% if vendors %}
+    <div class="flex items-center justify-between mb-4">
+      <p class="text-sm text-gray-500">{{ total }} vendor(s) ready for emergencies{% if selected_city %} in {{ selected_city }}{% endif %}</p>
+      {% if total_pages and total_pages > 1 %}
+      <span class="text-xs text-gray-400">Page {{ page }} of {{ total_pages }}</span>
+      {% endif %}
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for v in vendors %}
+      <div class="bg-white rounded-2xl border border-red-100 shadow-sm hover:shadow-md transition-all p-5">
+        <a href="/vendor/{{ v.id }}" class="flex items-start gap-3 mb-3">
+          {% if v.photo %}
+          <div class="w-14 h-14 rounded-full overflow-hidden flex-shrink-0 border-2 border-red-100">
+            <img src="{{ url_for('static', filename='uploads/' + v.photo) }}" class="w-full h-full object-cover">
+          </div>
+          {% else %}
+          <div class="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center text-2xl flex-shrink-0">🆘</div>
+          {% endif %}
+          <div class="flex-1 min-w-0">
+            <h3 class="font-semibold text-gray-800 truncate">{{ v.business_name or v.name }}</h3>
+            <p class="text-xs text-indigo-600 font-medium">{{ v.service }}</p>
+          </div>
+        </a>
+        <div class="flex flex-wrap gap-1.5 mb-2">
+          {% if v.subscription_plan == 'premium' %}
+          <span class="bg-amber-100 text-amber-700 text-xs px-2 py-0.5 rounded-full font-semibold">⭐ Premium</span>
+          {% elif v.subscription_plan == 'pro' %}
+          <span class="bg-indigo-100 text-indigo-700 text-xs px-2 py-0.5 rounded-full font-semibold">◆ Pro</span>
+          {% endif %}
+        </div>
+        <div class="text-sm text-gray-500 space-y-1 mb-4">
+          <div>📍 {{ v.locality }}, {{ v.city }}</div>
+          <div>📞 {{ v.phone }}</div>
+        </div>
+        <div class="flex gap-2">
+          <a href="tel:{{ v.phone }}" class="flex-1 text-center bg-red-600 text-white text-sm py-2 rounded-lg hover:bg-red-700 transition font-medium">📞 Call Now</a>
+          {% if v.whatsapp_number %}
+          <a href="{{ v.whatsapp_number | wa_link }}" target="_blank" rel="noopener" class="flex-1 text-center bg-emerald-500 text-white text-sm py-2 rounded-lg hover:bg-emerald-600 transition font-medium">💬 WhatsApp</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% set base_args = {"city": selected_city} %}
+    {% set page_param = "page" %}
+    {% include "_pagination.html" with context %}
+
+    {% else %}
+    <div class="text-center py-20 text-gray-400">No emergency-ready vendors available right now. Please try a different city or check back shortly.</div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

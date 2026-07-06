@@ -1,0 +1,43 @@
+{#
+  Reusable pagination control.
+
+  Usage:
+    {% include "_pagination.html" with context %}
+  Requires these variables to be set by the including template before the
+  include tag:
+    - page            (current 1-indexed page number)
+    - total_pages     (total number of pages)
+    - page_param      (name of the query-string parameter to change, e.g. "page")
+    - base_args       (dict of other query params to preserve, e.g. {"city": city})
+#}
+{% if total_pages and total_pages > 1 %}
+<div class="flex items-center justify-center gap-1.5 flex-wrap mt-8" role="navigation" aria-label="Pagination">
+
+  {% set qs = base_args.copy() %}
+  {% set _ = qs.update({page_param: page - 1}) %}
+  <a href="?{{ qs|urlencode if page > 1 else '#' }}"
+     class="px-3 py-1.5 rounded-lg text-sm font-medium border {{ 'border-gray-200 text-gray-400 pointer-events-none opacity-40' if page <= 1 else 'border-gray-200 text-gray-600 hover:bg-gray-50' }} transition">
+    ← Prev
+  </a>
+
+  {% for p in range(1, total_pages + 1) %}
+    {% if p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+      {% set qs = base_args.copy() %}
+      {% set _ = qs.update({page_param: p}) %}
+      <a href="?{{ qs|urlencode }}"
+         class="w-9 h-9 flex items-center justify-center rounded-lg text-sm font-medium transition {{ 'bg-indigo-600 text-white' if p == page else 'text-gray-600 border border-gray-200 hover:bg-gray-50' }}">
+        {{ p }}
+      </a>
+    {% elif p == page - 3 or p == page + 3 %}
+      <span class="text-gray-300 px-1">…</span>
+    {% endif %}
+  {% endfor %}
+
+  {% set qs = base_args.copy() %}
+  {% set _ = qs.update({page_param: page + 1}) %}
+  <a href="?{{ qs|urlencode if page < total_pages else '#' }}"
+     class="px-3 py-1.5 rounded-lg text-sm font-medium border {{ 'border-gray-200 text-gray-400 pointer-events-none opacity-40' if page >= total_pages else 'border-gray-200 text-gray-600 hover:bg-gray-50' }} transition">
+    Next →
+  </a>
+</div>
+{% endif %}

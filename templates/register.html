@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}Register as Vendor — LocalSeva{% endblock %}
+{% block content %}
+
+<section class="py-12 px-4">
+  <div class="max-w-2xl mx-auto">
+
+    {% if success %}
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-10 text-center">
+      <div class="text-5xl mb-4">🎉</div>
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">Application Submitted!</h2>
+      <p class="text-gray-500 text-sm leading-relaxed mb-8">Thank you for registering. Our admin will review your profile and approve it shortly. You can log in with your credentials once approved.</p>
+      <a href="/" class="bg-indigo-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-indigo-700 transition text-sm inline-block">Back to Home</a>
+    </div>
+
+    {% else %}
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold text-gray-800">List Your Service</h1>
+      <p class="text-gray-500 mt-2 text-sm">Register and get direct customer calls. First month FREE.</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
+      <form method="POST" action="/register" enctype="multipart/form-data" class="space-y-6" id="registerForm" novalidate>
+
+        <!-- Section: Service Info -->
+        <div>
+          <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-4">Service Information</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Full Name <span class="text-red-400">*</span></label>
+              <input type="text" name="name" value="{{ request.form.get('name','') }}" placeholder="e.g. Raju Kumar" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Business Name <span class="text-red-400">*</span></label>
+              <input type="text" name="business_name" value="{{ request.form.get('business_name','') }}" placeholder="e.g. Raju Electrical Works" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Service Type <span class="text-red-400">*</span></label>
+              <select name="service" id="serviceSelect" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+                <option value="">Select Your Service</option>
+                {% for s in services %}
+                <option value="{{ s }}" {% if request.form.get('service') == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">City <span class="text-red-400">*</span></label>
+              <select name="city" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+                <option value="">Select City</option>
+                {% for c in cities %}
+                <option value="{{ c }}" {% if request.form.get('city') == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-sm font-medium text-gray-700 mb-1">Locality / Area <span class="text-red-400">*</span></label>
+              <input type="text" name="locality" value="{{ request.form.get('locality','') }}" placeholder="e.g. Burnpur, Kulti" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Contact Number <span class="text-red-400">*</span></label>
+              <input type="tel" name="phone" id="phoneInput" value="{{ request.form.get('phone','') }}" placeholder="e.g. 9800012345" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1 flex items-center justify-between">
+                <span>WhatsApp Number <span class="text-red-400">*</span></span>
+                <button type="button" id="sameAsPhoneBtn" class="text-xs text-indigo-500 hover:text-indigo-700 font-normal">Same as contact</button>
+              </label>
+              <input type="tel" name="whatsapp_number" id="whatsappInput" value="{{ request.form.get('whatsapp_number','') }}" placeholder="e.g. 9800012345" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Years of Experience <span class="text-red-400">*</span></label>
+              <input type="text" name="experience" value="{{ request.form.get('experience','') }}" placeholder="e.g. 5 years" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Starting Price <span class="text-red-400">*</span></label>
+              <input type="text" name="price" value="{{ request.form.get('price','') }}" placeholder="e.g. ₹200/visit or ₹5000/month" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-sm font-medium text-gray-700 mb-1">Working Hours <span class="text-red-400">*</span></label>
+              <input type="text" name="working_hours" value="{{ request.form.get('working_hours','') }}" placeholder="e.g. 9:00 AM – 7:00 PM" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-sm font-medium text-gray-700 mb-2">Available Days <span class="text-red-400">*</span></label>
+              <div class="flex flex-wrap gap-2" id="daysGroup">
+                {% set checked_days = request.form.getlist('available_days') %}
+                {% for d in days %}
+                <label class="inline-flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-sm cursor-pointer hover:border-indigo-300 has-[:checked]:bg-indigo-50 has-[:checked]:border-indigo-400 has-[:checked]:text-indigo-700">
+                  <input type="checkbox" name="available_days" value="{{ d }}" class="accent-indigo-600" {% if d in checked_days %}checked{% endif %}>
+                  {{ d }}
+                </label>
+                {% endfor %}
+              </div>
+              <p id="daysError" class="text-xs text-red-500 mt-1 hidden">Please select at least one working day.</p>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-sm font-medium text-gray-700 mb-1">Languages Known <span class="text-red-400">*</span></label>
+              <input type="text" name="languages_known" value="{{ request.form.get('languages_known','') }}" placeholder="e.g. Bengali, Hindi, English" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Emergency Service? <span class="text-red-400">*</span></label>
+              <div class="flex gap-4 text-sm">
+                <label class="inline-flex items-center gap-1.5"><input type="radio" name="emergency_service" value="yes" required class="accent-indigo-600" {% if request.form.get('emergency_service')=='yes' %}checked{% endif %}> Yes</label>
+                <label class="inline-flex items-center gap-1.5"><input type="radio" name="emergency_service" value="no" class="accent-indigo-600" {% if request.form.get('emergency_service','no')=='no' %}checked{% endif %}> No</label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Home Service Available? <span class="text-red-400">*</span></label>
+              <div class="flex gap-4 text-sm">
+                <label class="inline-flex items-center gap-1.5"><input type="radio" name="home_service" value="yes" required class="accent-indigo-600" {% if request.form.get('home_service')=='yes' %}checked{% endif %}> Yes</label>
+                <label class="inline-flex items-center gap-1.5"><input type="radio" name="home_service" value="no" class="accent-indigo-600" {% if request.form.get('home_service','no')=='no' %}checked{% endif %}> No</label>
+              </div>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-sm font-medium text-gray-700 mb-1">About You <span class="text-red-400">*</span></label>
+              <textarea name="about" rows="3" required placeholder="Tell customers about your experience and speciality..." class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 resize-none">{{ request.form.get('about','') }}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Login Credentials -->
+        <div class="pt-4 border-t border-gray-100">
+          <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-1">Create Login Credentials</h3>
+          <p class="text-xs text-gray-400 mb-4">You'll use these to log in and manage your profile after approval.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Username <span class="text-red-400">*</span></label>
+              <input type="text" name="username" value="{{ request.form.get('username','') }}" placeholder="Choose a unique username" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Password <span class="text-red-400">*</span></label>
+              <input type="password" name="password" placeholder="Min 6 characters" required minlength="6" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Photo & Document -->
+        <div class="pt-4 border-t border-gray-100">
+          <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-4">Photo &amp; Verification</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Profile Photo <span class="text-gray-400 font-normal">(optional)</span></label>
+              <input type="file" name="photo" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm">
+              <p class="text-xs text-gray-400 mt-1">JPG, PNG, GIF or WEBP · max 5MB</p>
+            </div>
+            <div id="documentField">
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Supporting Document
+                <span id="documentBadge" class="ml-1 text-xs font-normal text-gray-400">(Document Optional)</span>
+              </label>
+              <input type="file" name="document" id="documentInput" accept="application/pdf,image/png,image/jpeg,image/jpg" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm">
+              <p class="text-xs text-gray-400 mt-1">PDF or image · max 8MB. Required for Doctor, Driver, Yoga Trainer &amp; Home Tutor.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Work Gallery -->
+        <div class="pt-4 border-t border-gray-100">
+          <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-1">Work Gallery <span class="text-gray-400 font-normal normal-case">(optional)</span></h3>
+          <p class="text-xs text-gray-400 mb-3">Show off your work — wiring jobs, haircuts, furniture, repairs, classrooms, your clinic — up to 5 photos.</p>
+          <input type="file" name="gallery_images" id="galleryInput" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" multiple class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm">
+          <p id="galleryError" class="text-xs text-red-500 mt-1 hidden">You can upload a maximum of 5 gallery photos.</p>
+        </div>
+
+        <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold hover:bg-indigo-700 transition text-sm mt-2">Submit Application — It's FREE</button>
+        <p class="text-center text-xs text-gray-400">✅ Admin will verify and approve your profile. No payment needed to start.</p>
+      </form>
+    </div>
+
+    <p class="text-center text-sm text-gray-400 mt-5">Already registered? <a href="/vendor/login" class="text-indigo-600 hover:underline">Login here</a></p>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+  // Services that must attach a supporting document.
+  const DOC_REQUIRED_SERVICES = {{ doc_required_services | tojson }};
+
+  const serviceSelect   = document.getElementById('serviceSelect');
+  const documentInput   = document.getElementById('documentInput');
+  const documentBadge   = document.getElementById('documentBadge');
+
+  function syncDocumentRequirement() {
+    if (!serviceSelect) return;
+    const required = DOC_REQUIRED_SERVICES.includes(serviceSelect.value);
+    documentInput.required = required;
+    if (required) {
+      documentBadge.textContent = '(Document Required)';
+      documentBadge.classList.remove('text-gray-400');
+      documentBadge.classList.add('text-red-500', 'font-medium');
+    } else {
+      documentBadge.textContent = '(Document Optional)';
+      documentBadge.classList.add('text-gray-400');
+      documentBadge.classList.remove('text-red-500', 'font-medium');
+    }
+  }
+  if (serviceSelect) {
+    serviceSelect.addEventListener('change', syncDocumentRequirement);
+    syncDocumentRequirement();
+  }
+
+  // "Same as contact number" convenience for WhatsApp field.
+  const phoneInput = document.getElementById('phoneInput');
+  const whatsappInput = document.getElementById('whatsappInput');
+  const sameAsPhoneBtn = document.getElementById('sameAsPhoneBtn');
+  if (sameAsPhoneBtn) {
+    sameAsPhoneBtn.addEventListener('click', () => {
+      whatsappInput.value = phoneInput.value;
+    });
+  }
+
+  // Gallery: client-side cap at 5 images.
+  const galleryInput = document.getElementById('galleryInput');
+  const galleryError = document.getElementById('galleryError');
+  if (galleryInput) {
+    galleryInput.addEventListener('change', () => {
+      if (galleryInput.files.length > 5) {
+        galleryError.classList.remove('hidden');
+      } else {
+        galleryError.classList.add('hidden');
+      }
+    });
+  }
+
+  // Available days: require at least one checked box.
+  const form = document.getElementById('registerForm');
+  const daysError = document.getElementById('daysError');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      const daysChecked = form.querySelectorAll('input[name="available_days"]:checked').length;
+      let blocked = false;
+
+      if (daysChecked === 0) {
+        daysError.classList.remove('hidden');
+        blocked = true;
+      } else {
+        daysError.classList.add('hidden');
+      }
+
+      if (galleryInput && galleryInput.files.length > 5) {
+        galleryError.classList.remove('hidden');
+        blocked = true;
+      }
+
+      if (blocked) e.preventDefault();
+    });
+  }
+</script>
+
+{% endblock %}

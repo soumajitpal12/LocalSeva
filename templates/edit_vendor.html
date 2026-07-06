@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile — LocalSeva{% endblock %}
+{% block content %}
+
+<section class="py-10 px-4">
+  <div class="max-w-2xl mx-auto space-y-6">
+
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+
+      <h1 class="text-2xl font-bold text-gray-800 mb-6">Edit Profile</h1>
+
+      <form method="POST" enctype="multipart/form-data" class="space-y-5" id="editForm">
+
+        <div class="flex items-center gap-4">
+          {% if vendor.photo %}
+          <button type="button" onclick="openLightbox('{{ url_for('static', filename='uploads/' + vendor.photo) }}')" class="w-20 h-20 rounded-full overflow-hidden border-2 border-indigo-100 flex-shrink-0 cursor-zoom-in">
+            <img src="{{ url_for('static', filename='uploads/' + vendor.photo) }}" class="w-full h-full object-cover">
+          </button>
+          {% else %}
+          <div class="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center text-2xl flex-shrink-0">👤</div>
+          {% endif %}
+          <div class="flex-1">
+            <label class="block text-sm text-gray-600 mb-2">Change Profile Photo</label>
+            <input type="file" name="photo" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm text-gray-600 mb-2">Full Name</label>
+            <input type="text" name="name" value="{{ vendor.name }}" required class="w-full border border-gray-200 rounded-xl px-4 py-3">
+          </div>
+          <div>
+            <label class="block text-sm text-gray-600 mb-2">Business Name</label>
+            <input type="text" name="business_name" value="{{ vendor.business_name or '' }}" class="w-full border border-gray-200 rounded-xl px-4 py-3">
+          </div>
+          <div>
+            <label class="block text-sm text-gray-600 mb-2">Phone Number</label>
+            <input type="text" name="phone" value="{{ vendor.phone }}" class="w-full border border-gray-200 rounded-xl px-4 py-3">
+          </div>
+          <div>
+            <label class="block text-sm text-gray-600 mb-2">WhatsApp Number</label>
+            <input type="text" name="whatsapp_number" value="{{ vendor.whatsapp_number or '' }}" class="w-full border border-gray-200 rounded-xl px-4 py-3">
+          </div>
+          <div>
+            <label class="block text-sm text-gray-600 mb-2">Experience</label>
+            <input type="text" name="experience" value="{{ vendor.experience or '' }}" class="w-full border border-gray-200 rounded-xl px-4 py-3">
+          </div>
+          <div>
+            <label class="block text-sm text-gray-600 mb-2">Price</label>
+            <input type="text" name="price" value="{{ vendor.price or '' }}" class="w-full border border-gray-200 rounded-xl px-4 py-3">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-sm text-gray-600 mb-2">Working Hours</label>
+            <input type="text" name="working_hours" value="{{ vendor.working_hours or '' }}" placeholder="e.g. 9:00 AM – 7:00 PM" class="w-full border border-gray-200 rounded-xl px-4 py-3">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm text-gray-600 mb-2">Available Days</label>
+          <div class="flex flex-wrap gap-2">
+            {% set checked_days = vendor.available_days | split_list %}
+            {% for d in days %}
+            <label class="inline-flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-sm cursor-pointer hover:border-indigo-300 has-[:checked]:bg-indigo-50 has-[:checked]:border-indigo-400 has-[:checked]:text-indigo-700">
+              <input type="checkbox" name="available_days" value="{{ d }}" class="accent-indigo-600" {% if d in checked_days %}checked{% endif %}>
+              {{ d }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm text-gray-600 mb-2">Languages Known</label>
+          <input type="text" name="languages_known" value="{{ vendor.languages_known or '' }}" placeholder="e.g. Bengali, Hindi, English" class="w-full border border-gray-200 rounded-xl px-4 py-3">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm text-gray-600 mb-2">Emergency Service?</label>
+            <div class="flex gap-4 text-sm">
+              <label class="inline-flex items-center gap-1.5"><input type="radio" name="emergency_service" value="yes" class="accent-indigo-600" {% if vendor.emergency_service %}checked{% endif %}> Yes</label>
+              <label class="inline-flex items-center gap-1.5"><input type="radio" name="emergency_service" value="no" class="accent-indigo-600" {% if not vendor.emergency_service %}checked{% endif %}> No</label>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm text-gray-600 mb-2">Home Service Available?</label>
+            <div class="flex gap-4 text-sm">
+              <label class="inline-flex items-center gap-1.5"><input type="radio" name="home_service" value="yes" class="accent-indigo-600" {% if vendor.home_service %}checked{% endif %}> Yes</label>
+              <label class="inline-flex items-center gap-1.5"><input type="radio" name="home_service" value="no" class="accent-indigo-600" {% if not vendor.home_service %}checked{% endif %}> No</label>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm text-gray-600 mb-2">About</label>
+          <textarea name="about" rows="5" class="w-full border border-gray-200 rounded-xl px-4 py-3">{{ vendor.about or '' }}</textarea>
+        </div>
+
+        <div class="flex gap-3">
+          <button type="submit" class="bg-indigo-600 text-white px-6 py-3 rounded-xl hover:bg-indigo-700 transition">Save Changes</button>
+          <a href="/vendor/dashboard" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-300 transition">Cancel</a>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Gallery management -->
+    <div id="gallery" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-1">Work Gallery</h2>
+      <p class="text-xs text-gray-400 mb-4">{{ gallery|length }}/{{ gallery_max }} photos uploaded. Show off wiring jobs, haircuts, repairs, your clinic, classroom — whatever represents your work best.</p>
+
+      {% if gallery %}
+      <div class="grid grid-cols-3 sm:grid-cols-5 gap-3 mb-5">
+        {% for g in gallery %}
+        <div class="relative group aspect-square rounded-lg overflow-hidden border border-gray-100">
+          <button type="button" onclick="openLightbox('{{ url_for('static', filename='uploads/gallery/' + g.image_path) }}')" class="w-full h-full cursor-zoom-in">
+            <img src="{{ url_for('static', filename='uploads/gallery/' + g.image_path) }}" class="w-full h-full object-cover">
+          </button>
+          <a href="/vendor/gallery/delete/{{ g.id }}" onclick="return confirm('Remove this gallery photo?')" class="absolute top-1 right-1 bg-black/60 hover:bg-red-600 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center transition">✕</a>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if gallery|length < gallery_max %}
+      <form method="POST" action="/vendor/gallery/upload" enctype="multipart/form-data" class="flex flex-col sm:flex-row gap-3">
+        <input type="file" name="gallery_images" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" multiple class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+        <button type="submit" class="bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-indigo-700 transition whitespace-nowrap">Upload Photos</button>
+      </form>
+      <p class="text-xs text-gray-400 mt-2">You can add up to {{ gallery_max - gallery|length }} more photo(s). JPG, PNG, GIF or WEBP · max 5MB each.</p>
+      {% else %}
+      <p class="text-xs text-amber-600">Gallery is full ({{ gallery_max }}/{{ gallery_max }}). Remove a photo to upload a new one.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}
